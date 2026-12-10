@@ -2,6 +2,9 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <!-- Sello de Navegante: lo que pertenece al Instituto 3D solo se muestra a quien reunió los siete códigos -->
+    <script>try{if(localStorage.getItem('institutoQuimera.navegante.v1'))document.documentElement.classList.add('navegante')}catch(e){}</script>
+    <style>html:not(.navegante) .q3d{display:none!important}html.navegante .q3d-no{display:none!important}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Quimera — Instituto de Investigación, Docencia, Servicio y Difusión Institucional en Ciencias Médicas y Biotecnología.">
     <title>Quimera — Instituto de Investigación, Docencia y Servicio</title>
@@ -493,6 +496,63 @@
         footer p {
             color: #ffffff;
         }
+
+        /* -------------------------------------------------- */
+        /* CUENTA DEL VISITANTE E INSTITUTO 3D                */
+        /* -------------------------------------------------- */
+        .nav-right { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; justify-content: center; }
+        .account-btn {
+            display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border: 1px solid rgba(56, 189, 248, .55); border-radius: 9999px;
+            background: rgba(56, 189, 248, .08); color: #e2e8f0; font: 600 .8rem/1 inherit; font-family: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease;
+        }
+        .account-btn:hover, .account-btn:focus-visible { background: rgba(56, 189, 248, .2); border-color: #38bdf8; outline: none; }
+        .account-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+        .account-btn.signed .account-dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+
+        .tour-section {
+            display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center;
+            background: linear-gradient(135deg, #0b1329 0%, #13254a 60%, #0f766e 140%); color: #e2e8f0; border-radius: 16px; padding: 2.5rem; margin-bottom: 4rem; box-shadow: var(--shadow-lg);
+        }
+        .tour-tag { color: #38bdf8; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .tour-section h2 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; color: #ffffff; margin: .25rem 0 .5rem; }
+        .tour-seal { color: #fef3c7 !important; font-style: italic; border-left: 3px solid #fcd34d; padding-left: .8rem; margin-bottom: 1rem; }
+        .tour-motto { color: #fcd34d; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; margin-bottom: 1rem; }
+        .tour-section p { color: #cbd5e1; }
+        .tour-card { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; padding: 1.5rem; }
+        .tour-card h3 { font-family: Georgia, "Times New Roman", serif; color: #ffffff; font-size: 1.2rem; margin-bottom: .35rem; }
+        .tour-status { color: #cbd5e1; font-size: .92rem; margin-bottom: 1rem; }
+        .runes { display: flex; gap: .45rem; margin-bottom: 1.1rem; }
+        .runes i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(252, 211, 77, .4); color: rgba(252, 211, 77, .5); font-style: normal; font-size: .9rem; }
+        .runes i.on { border-color: #67e8f9; color: #ffffff; background: rgba(103, 232, 249, .22); box-shadow: 0 0 10px rgba(103, 232, 249, .6); }
+        .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .7rem 1.15rem; border-radius: 10px; border: 1px solid transparent; font: 600 .92rem/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; transition: transform .15s ease, background-color .2s ease, border-color .2s ease; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: #ffffff; } .btn-primary:hover { background: var(--primary-hover); }
+        .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); color: #1c1203; }
+        .btn-ghost { background: transparent; color: #e2e8f0; border-color: rgba(255, 255, 255, .35); } .btn-ghost:hover { border-color: #38bdf8; color: #38bdf8; }
+        .btn:disabled { opacity: .6; cursor: progress; transform: none; }
+        .area-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .5rem; vertical-align: 1px; }
+
+        /* Ventana de cuenta */
+        #account-modal { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; padding: 1rem; background: rgba(15, 23, 42, .6); backdrop-filter: blur(4px); }
+        #account-modal.open { display: grid; }
+        .am-card { width: min(440px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 1.75rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .35); position: relative; }
+        .am-close { position: absolute; top: .75rem; right: .75rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; }
+        .am-kicker { color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .am-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; margin: .2rem 0 .25rem; }
+        .am-motto { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; }
+        .am-card p { color: var(--text-muted); font-size: .92rem; }
+        .am-form label { display: flex; flex-direction: column; gap: .3rem; margin: .7rem 0; font-size: .85rem; font-weight: 600; color: var(--text-main); }
+        .am-form input { padding: .65rem .75rem; border: 1px solid var(--border-color); border-radius: 8px; font: 400 .95rem/1.3 inherit; font-family: inherit; }
+        .am-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+        .am-err { min-height: 1.2em; margin: .35rem 0; color: #b91c1c; font-size: .85rem; } .am-err.ok { color: #047857; }
+        .am-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .am-link { border: 0; background: none; color: var(--primary); font: 600 .85rem/1.2 inherit; font-family: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+        .am-card .btn-ghost { color: var(--text-main); border-color: var(--border-color); } .am-card .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
+        .am-card .runes i { border-color: #fcd34d; color: #b45309; } .am-card .runes i.on { border-color: #0e7490; background: #0e7490; color: #ffffff; box-shadow: none; }
+        .am-note { font-size: .8rem !important; color: #64748b !important; margin-top: .5rem; }
+
+        @media (max-width: 860px) { .tour-section { grid-template-columns: 1fr; padding: 1.75rem; } }
     </style>
 </head>
 <body>
@@ -501,15 +561,19 @@
     <div id="intro-overlay"></div>
 
     <!-- Navegación Superior -->
-    <nav class="top-bar">
+    <nav class="top-bar" aria-label="Navegación principal">
         <div class="top-bar-container">
             <a href="#" class="brand-logo">QUIMERA</a>
+            <div class="nav-right">
             <ul class="nav-links">
+                <li class="q3d"><a href="#instituto">Instituto 3D</a></li>
                 <li><a href="#pilares">Pilares</a></li>
                 <li><a href="#produccion">Producción</a></li>
                 <li><a href="#metodologia">Metodología</a></li>
                 <li><a href="#nexus">C³ Nexus</a></li>
             </ul>
+            <button type="button" class="account-btn" id="account-btn" aria-haspopup="dialog"><span class="account-dot" aria-hidden="true"></span><span id="account-label">Iniciar sesión</span></button>
+            </div>
         </div>
     </nav>
 
@@ -522,6 +586,24 @@
 
     <main class="container">
 
+        <!-- Sección 0: Instituto Quimera 3D · visible solo para Navegantes (marca institutoQuimera.navegante.v1) -->
+        <section id="instituto" class="tour-section q3d" aria-labelledby="tour-title">
+            <div>
+                <span class="tour-tag">&#x1F702; Acceso reservado</span>
+                <h2 id="tour-title">Instituto Quimera 3D</h2>
+                <p class="tour-motto">Acceso reservado a Navegantes que hayan reunido los siete códigos</p>
+                <p class="tour-seal">Has descifrado el enigma del Ecosistema Quimera. Bienvenido, Navegante: las puertas del Instituto están abiertas para ti.</p>
+                <p>Recorre el castillo del Instituto: el Área Académica con sus diez áreas del conocimiento y la Biblioteca General, el Área de Investigación, el Área Formativa con sus diez salas de cine, la Galería de Arte y el primer piso. Reúne los <strong>seis cristales de cuarzo</strong> para reactivar el portal.</p>
+                <p style="margin-top:.75rem">Con tu cuenta, tu avance se guarda en la nube y puedes continuar donde te quedaste desde cualquier computadora o celular.</p>
+            </div>
+            <div class="tour-card" aria-live="polite">
+                <h3 id="tour-card-title">Tu recorrido</h3>
+                <p class="tour-status" id="tour-status">Inicia sesión o crea tu cuenta para guardar tu avance.</p>
+                <div class="runes" id="tour-runes" aria-hidden="true"></div>
+                <div class="btn-row" id="tour-actions"></div>
+            </div>
+        </section>
+
         <!-- Sección 1: Pilares Institucionales -->
         <section id="pilares">
             <h2 class="section-title">Estructura Institucional</h2>
@@ -530,14 +612,16 @@
                 <article class="pillar-card">
                     <h3><a href="conocimiento/index.html">Conocimiento <span>&rarr;</span></a></h3>
                     <ul class="pillar-list">
-                        <li><a href="conocimiento/medicina.html">Medicina</a></li>
-                        <li><a href="conocimiento/genomica.html">Genómica</a></li>
-                        <li><a href="conocimiento/bioestadistica.html">Bioestadística</a></li>
-                        <li><a href="conocimiento/ia-en-salud.html">IA en salud</a></li>
-                        <li><a href="conocimiento/medical-affairs.html">Medical Affairs</a></li>
-                        <li><a href="conocimiento/medical-writing.html">Medical Writing</a></li>
-                        <li><a href="https://quimerac3.github.io/QuimeraC3-IM/index.html">Interpretación Médica</a></li>
-                        <li><a href="conocimiento/traduccion.html">Traducción</a></li>
+                        <li><a href="conocimiento/medicina.html"><span class="area-dot" style="background:#c8574a" aria-hidden="true"></span>Medicina y Ciencias de la Salud</a></li>
+                        <li><a href="conocimiento/genomica.html"><span class="area-dot" style="background:#2f9e8f" aria-hidden="true"></span>Medicina Genómica y Biotecnología</a></li>
+                        <li><a href="conocimiento/medicina-basada-en-evidencia.html"><span class="area-dot" style="background:#3f6fb5" aria-hidden="true"></span>Medicina Basada en Evidencia</a></li>
+                        <li><a href="conocimiento/bioestadistica.html"><span class="area-dot" style="background:#6b5bb5" aria-hidden="true"></span>Bioestadística y Metodología de la Investigación</a></li>
+                        <li><a href="conocimiento/medical-affairs.html"><span class="area-dot" style="background:#b5843f" aria-hidden="true"></span>Medical Affairs</a></li>
+                        <li><a href="conocimiento/medical-writing.html"><span class="area-dot" style="background:#9c4f86" aria-hidden="true"></span>Escritura Médica y Comunicación Científica</a></li>
+                        <li><a href="https://quimerac3.github.io/QuimeraC3-IM/index.html"><span class="area-dot" style="background:#c06a2b" aria-hidden="true"></span>Interpretación Médica</a></li>
+                        <li><a href="conocimiento/traduccion.html"><span class="area-dot" style="background:#4f8a3a" aria-hidden="true"></span>Traducción Médica y Científica</a></li>
+                        <li><a href="conocimiento/educacion.html"><span class="area-dot" style="background:#d0a23a" aria-hidden="true"></span>Educación y Desarrollo Profesional</a></li>
+                        <li><a href="conocimiento/ia-en-salud.html"><span class="area-dot" style="background:#4a86c8" aria-hidden="true"></span>Inteligencia Artificial y Tecnología Aplicada al Conocimiento</a></li>
                     </ul>
                 </article>
 
@@ -549,6 +633,7 @@
                         <li><a href="formacion/talleres.html">Talleres</a></li>
                         <li><a href="formacion/certificacion.html">Certificación</a></li>
                         <li><a href="formacion/simulacion.html">Simulación</a></li>
+                        <li><a href="formacion/area-formativa.html">Área Formativa · diez salas de cine</a></li>
                     </ul>
                 </article>
 
@@ -569,7 +654,7 @@
 
         <!-- Sección 2: Producción Académica -->
         <section id="produccion">
-            <h2 class="section-title">Producción Académica</h2>
+            <h2 class="section-title"><a href="produccion/index.html" style="color:inherit;text-decoration:none">Producción Académica</a></h2>
             <div class="academic-grid">
                 <div class="academic-card">
                     <h4><a href="produccion/articulos.html">Artículos <span>&rarr;</span></a></h4>
@@ -593,7 +678,7 @@
         <section id="metodologia">
             <h2 class="section-title">Metodología Operativa</h2>
             <div class="smart-section">
-                <h3>Metodología SMART</h3>
+                <h3><a href="metodologia/index.html" style="color:inherit;text-decoration:none">Metodología SMART &rarr;</a></h3>
                 <span class="smart-acronym">Scanning &rarr; Mapping &rarr; Analysis &rarr; Revision &rarr; Transfer</span>
                 <p class="smart-description">
                     Originalmente desarrollada para la traductología, la arquitectura de SMART constituye un marco operativo traslacional para la gestión crítica del conocimiento. Su flujo secuencial elimina la recepción pasiva de datos e impulsa la toma de decisiones rigurosa en investigación, <em>Medical Writing</em>, docencia técnica, evaluación clínica y control de calidad.
@@ -652,6 +737,17 @@
 
     </main>
 
+    <!-- Ventana de cuenta (misma cuenta que el Instituto Quimera 3D) -->
+    <div id="account-modal" role="dialog" aria-modal="true" aria-labelledby="am-title">
+        <div class="am-card">
+            <button type="button" class="am-close" id="am-close" aria-label="Cerrar">&times;</button>
+            <span class="am-kicker">Instituto Quimera</span>
+            <h2 id="am-title">Tu cuenta</h2>
+            <p class="am-motto">Una experiencia inmersiva · Explora a tu propio ritmo</p>
+            <div id="am-body"></div>
+        </div>
+    </div>
+
     <!-- Pie de Página Actualizado -->
     <footer>
         <p id="footer-p">&bull; &copy; 2026 Instituto Quimera. &bull; Centro de Investigación, Docencia, Servicio y Difusión. &bull; Dr.C. Cesar Cerezo Camacho. &bull; Todos los derechos reservados. &bull;</p>
@@ -679,7 +775,7 @@
                 // Prevenir que el efecto se active en enlaces internos (anclajes como #pilares)
                 // o en enlaces que abren en una nueva pestaña (target="_blank")
                 const href = this.getAttribute('href');
-                if (href.startsWith('#') || this.target === '_blank') {
+                if (href.startsWith('#') || this.target === '_blank' || this.hasAttribute('data-no-fade')) {
                     return; 
                 }
 
@@ -708,6 +804,105 @@
                 }
             }
         });
+    </script>
+
+    <!-- Cuentas del visitante: Firebase Authentication + Cloud Firestore (las mismas del Instituto Quimera 3D) -->
+    <script type="module">
+        // Dirección del recorrido 3D del Instituto Quimera (repositorio donde se publica su index.html)
+        const INSTITUTO_3D_URL = atob('aHR0cHM6Ly9xdWltZXJhYzMuZ2l0aHViLmlvL1F1aW1lcmFDMy1HQUFWLw==');
+        // Sello de Navegante: misma marca que deja el Ecosistema Quimera al descifrar la frase final
+        const NAV_KEY = 'institutoQuimera.navegante.v1';
+        const navLocal = () => { try { return !!localStorage.getItem(NAV_KEY); } catch (e) { return false; } };
+        const isNav = () => document.documentElement.classList.contains('navegante');
+        function navOn(origen) { try { if (!navLocal()) localStorage.setItem(NAV_KEY, JSON.stringify({ sieteCodigos: true, fecha: new Date().toISOString(), origen })); } catch (e) {} document.documentElement.classList.add('navegante'); }
+        const FB_CONFIG = { apiKey: 'AIzaSyA1TC2UNVLEw5hWADM_imYA_c9EPGaBVUc', authDomain: 'instituto-quimera.firebaseapp.com', projectId: 'instituto-quimera', storageBucket: 'instituto-quimera.firebasestorage.app', messagingSenderId: '124843984107', appId: '1:124843984107:web:347add10adac9771e52aae' };
+        const FB_BASE = 'https://www.gstatic.com/firebasejs/13.1.0/';
+        const RUNES = [['ᚠ', 'Fehu'], ['ᚢ', 'Uruz'], ['ᚨ', 'Ansuz'], ['ᚱ', 'Raidho'], ['ᚲ', 'Kenaz'], ['ᛉ', 'Algiz']];
+        const PILLAR_RUNE = [2, 5, 0, 3, 1, 4];
+        const ZONE_NAME = { exterior: 'el sendero', atrium: 'el vestíbulo central', academic: 'el Área Académica', lab: 'el Área de Investigación', formative: 'el Área Formativa', artgallery: 'la Galería de Arte', audio: 'el Ala de Audio', visualHub: 'el Ala Visual', floor1: 'el primer piso' };
+        const $ = (id) => document.getElementById(id), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const S = { A: null, F: null, auth: null, db: null, user: null, prog: undefined, ok: false };
+
+        const errMsg = (e) => ({ 'auth/invalid-credential': 'Correo o contraseña incorrectos.', 'auth/wrong-password': 'Correo o contraseña incorrectos.', 'auth/invalid-login-credentials': 'Correo o contraseña incorrectos.', 'auth/user-not-found': 'No existe una cuenta con ese correo.',
+            'auth/email-already-in-use': 'Ya existe una cuenta con ese correo: inicia sesión.', 'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.', 'auth/invalid-email': 'El correo no es válido.', 'auth/missing-email': 'Escribe tu correo.',
+            'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.', 'auth/network-request-failed': 'Sin conexión a internet.', 'auth/unauthorized-domain': 'Este sitio aún no está autorizado en Firebase (Authentication → Configuración → Dominios autorizados).', 'auth/operation-not-allowed': 'El acceso con correo y contraseña no está activado en Firebase.' })[(e && e.code) || ''] || 'No se pudo completar la operación. Inténtalo de nuevo.';
+        const userName = () => (S.user && (S.user.displayName || (S.user.email || '').split('@')[0])) || 'visitante';
+
+        async function loadProgress() {
+            S.prog = null; if (!S.user) return;
+            let d = null;
+            try { const snap = await S.F.getDoc(S.F.doc(S.db, 'visitantes', S.user.uid)); d = snap.exists() ? snap.data() : null; S.prog = d && d.progreso ? JSON.parse(d.progreso) : null; } catch (e) { S.prog = null; return; }
+            // la marca viaja con la cuenta: de la nube a este navegador, o de este navegador a la nube
+            if (d && d.navegante === true) navOn('cuenta');
+            else if (navLocal()) { try { await S.F.setDoc(S.F.doc(S.db, 'visitantes', S.user.uid), { nombre: (d && d.nombre) || userName(), navegante: true, actualizado: S.F.serverTimestamp() }, { merge: true }); } catch (e) {} }
+        }
+        const placed = () => (S.prog && S.prog.quest && S.prog.quest.placed) || [false, false, false, false, false, false];
+        const runeRow = () => RUNES.map(([g, n], k) => `<i class="${placed()[PILLAR_RUNE.indexOf(k)] ? 'on' : ''}" title="Runa ${n}">${g}</i>`).join('');
+        const summary = () => {
+            if (!S.prog || !S.prog.quest) return 'Aún no has comenzado tu recorrido.';
+            const n = placed().filter(Boolean).length, when = S.prog.t ? new Date(S.prog.t).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+            return n >= 6 && S.prog.quest.active ? '¡Recorrido completo! Los seis cristales están en su sitio.' : `${n} de 6 cristales colocados · te quedaste en ${ZONE_NAME[S.prog.zone] || 'el sendero'}${when ? ' · ' + when : ''}.`;
+        };
+        const tourLink = (label, cls) => isNav() && INSTITUTO_3D_URL ? `<a class="btn ${cls}" href="${INSTITUTO_3D_URL}">${label}</a>` : '';
+
+        function render() {
+            const btn = $('account-btn'); btn.classList.toggle('signed', !!S.user); $('account-label').textContent = S.user ? `Hola, ${userName()}` : 'Iniciar sesión';
+            $('tour-runes').innerHTML = S.user ? runeRow() : RUNES.map(([g, n]) => `<i title="Runa ${n}">${g}</i>`).join('');
+            if (!S.ok) { $('tour-status').textContent = 'El servicio de cuentas no está disponible en este momento. Puedes entrar al recorrido y guardar tu avance en este navegador.'; $('tour-actions').innerHTML = tourLink('Entrar al Instituto 3D', 'btn-gold'); return; }
+            if (S.user) {
+                $('tour-card-title').textContent = `Tu recorrido, ${userName()}`; $('tour-status').textContent = summary();
+                $('tour-actions').innerHTML = tourLink(S.prog && S.prog.quest ? 'Continuar mi recorrido' : 'Comenzar mi recorrido', 'btn-gold') + '<button type="button" class="btn btn-ghost" data-open="account">Mi cuenta</button>';
+            } else {
+                $('tour-card-title').textContent = 'Tu recorrido'; $('tour-status').textContent = 'Inicia sesión o crea tu cuenta para guardar tu avance y continuar donde te quedaste.';
+                $('tour-actions').innerHTML = '<button type="button" class="btn btn-primary" data-open="login">Iniciar sesión</button><button type="button" class="btn btn-ghost" data-open="signup">Crear cuenta</button>' + tourLink('Entrar sin cuenta', 'btn-ghost');
+            }
+        }
+
+        function view(v) {
+            const b = $('am-body');
+            if (v === 'login') b.innerHTML = `<form class="am-form" data-f="login"><p>Inicia sesión con tu cuenta del Instituto Quimera.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña<input type="password" name="p" autocomplete="current-password" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Iniciar sesión</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="forgot">¿Olvidaste tu contraseña?</button><button type="button" class="am-link" data-v="signup">Crear una cuenta nueva</button></div>`;
+            else if (v === 'signup') b.innerHTML = `<form class="am-form" data-f="signup"><p>Con tu cuenta, tu avance en el Instituto Quimera te acompaña en cualquier computadora o celular.</p><label>Tu nombre<input name="n" maxlength="40" autocomplete="name" required></label><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña (mínimo 6 caracteres)<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><label>Confirma la contraseña<input type="password" name="p2" minlength="6" autocomplete="new-password" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Crear cuenta</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="login">Ya tengo cuenta</button></div>`;
+            else if (v === 'forgot') b.innerHTML = `<form class="am-form" data-f="forgot"><p>Te enviaremos un correo para crear una contraseña nueva.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Enviar correo</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="login">Volver</button></div>`;
+            else if (v === 'account' && !isNav()) b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="btn-row" style="margin-top:1rem"><button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div>`;
+            else if (v === 'account') b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="runes" style="margin:1rem 0">${runeRow()}</div><p>${esc(summary())}</p><div class="btn-row" style="margin-top:1rem">${tourLink(S.prog && S.prog.quest ? 'Continuar mi recorrido' : 'Comenzar mi recorrido', 'btn-primary')}<button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div><p class="am-note">Para reiniciar tu visita, abre la Bitácora dentro del Instituto 3D.</p>`;
+            $('am-title').textContent = { login: 'Iniciar sesión', signup: 'Crear tu cuenta', forgot: 'Recuperar contraseña', account: 'Tu cuenta' }[v];
+            const f = b.querySelector('input, a, button'); if (f) setTimeout(() => f.focus(), 50);
+        }
+        function open(v) { if (!S.ok) { alert('El servicio de cuentas no está disponible en este momento.'); return; } view(S.user && v !== 'forgot' ? 'account' : v); $('account-modal').classList.add('open'); }
+        function close() { $('account-modal').classList.remove('open'); $('account-btn').focus(); }
+
+        async function submit(e) {
+            e.preventDefault(); const f = e.target, fd = new FormData(f), err = f.querySelector('.am-err'), btn = f.querySelector('[type=submit]'); btn.disabled = true; err.className = 'am-err'; err.textContent = '';
+            try {
+                if (f.dataset.f === 'login') { await S.A.signInWithEmailAndPassword(S.auth, String(fd.get('e')).trim(), fd.get('p')); }
+                else if (f.dataset.f === 'signup') {
+                    if (fd.get('p') !== fd.get('p2')) { err.textContent = 'Las contraseñas no coinciden.'; btn.disabled = false; return; }
+                    const cr = await S.A.createUserWithEmailAndPassword(S.auth, String(fd.get('e')).trim(), fd.get('p')); const nombre = String(fd.get('n')).trim();
+                    try { await S.A.updateProfile(cr.user, { displayName: nombre }); } catch (x) {}
+                    try { await S.F.setDoc(S.F.doc(S.db, 'visitantes', cr.user.uid), { nombre, progreso: null, actualizado: S.F.serverTimestamp() }, { merge: true }); } catch (x) {}
+                } else if (f.dataset.f === 'forgot') {
+                    await S.A.sendPasswordResetEmail(S.auth, String(fd.get('e')).trim()); err.className = 'am-err ok'; err.textContent = 'Listo: revisa tu correo (y la carpeta de spam) para crear tu contraseña nueva.'; btn.disabled = false; return;
+                }
+                S.user = S.auth.currentUser; await loadProgress(); render(); view('account');
+            } catch (x) { err.textContent = errMsg(x); btn.disabled = false; }
+        }
+
+        document.addEventListener('click', async (e) => {
+            const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return; }
+            const v = e.target.closest('#account-modal [data-v]'); if (v) { if (v.dataset.v === 'logout') { await S.A.signOut(S.auth); S.user = null; S.prog = null; render(); close(); } else view(v.dataset.v); }
+        });
+        $('account-btn').addEventListener('click', () => open('login'));
+        $('am-close').addEventListener('click', close);
+        $('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') close(); });
+        $('account-modal').addEventListener('submit', submit);
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('account-modal').classList.contains('open')) close(); });
+
+        render();
+        try {
+            const [app, A, F] = await Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-auth.js'), import(FB_BASE + 'firebase-firestore.js')]);
+            const fa = app.initializeApp(FB_CONFIG); S.A = A; S.F = F; S.auth = A.getAuth(fa); S.auth.languageCode = 'es'; S.db = F.getFirestore(fa); S.ok = true;
+            A.onAuthStateChanged(S.auth, async (u) => { S.user = u; await loadProgress(); render(); });
+        } catch (e) { S.ok = false; render(); }
     </script>
 
 </body>
