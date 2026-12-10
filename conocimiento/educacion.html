@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Sello de Navegante: lo que pertenece al Instituto 3D solo se muestra a quien reunió los siete códigos -->
+    <script>try{if(localStorage.getItem('institutoQuimera.navegante.v1'))document.documentElement.classList.add('navegante')}catch(e){}</script>
+    <style>html:not(.navegante) .q3d{display:none!important}html.navegante .q3d-no{display:none!important}</style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cómo aprenden los profesionales de la salud, cómo se enseña y evalúa la competencia y cómo se mantiene a lo largo de la vida.">
+    <title>Educación y Desarrollo Profesional — Instituto Quimera</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --primary: #0f766e;
+            --primary-hover: #115e59;
+            --accent: #d97706;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: filter 0.6s ease, background-color 0.6s ease;
+        }
+
+        /* -------------------------------------------------- */
+        /* CAPA DE DIFUMINADO (ENTRADA Y SALIDA)              */
+        /* -------------------------------------------------- */
+        #intro-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #ffffff;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.8s ease, backdrop-filter 0.8s ease;
+        }
+
+        #intro-overlay.fade-out {
+            opacity: 0;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+        }
+
+        body.blurred-page {
+            pointer-events: none;
+        }
+        
+        body.blurred-page #intro-overlay {
+            opacity: 1;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: opacity 0.4s ease, backdrop-filter 0.4s ease;
+        }
+
+        /* NAVEGACIÓN SUPERIOR */
+        .top-bar {
+            background-color: #0b1329;
+            padding: 0.85rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .top-bar-container {
+            max-width: 1150px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-logo {
+            color: #ffffff;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: #38bdf8;
+        }
+
+        /* ENCABEZADO PORTADA CON ENLACE PRINCIPAL */
+        header {
+            background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.10)), url('Quimera.webp');
+            background-size: cover;
+            background-position: center;
+            color: #ffffff;
+            padding: 5rem 3rem;
+            text-align: right;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        header h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 4rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+
+        header h1 a {
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .quimera-letter {
+            display: inline-block;
+            color: #ffffff;
+            transition: color 0.25s ease;
+        }
+
+        header h1 a:hover .char-q { transition-delay: 0.0s; color: #38bdf8; }
+        header h1 a:hover .char-u { transition-delay: 0.05s; color: #38bdf8; }
+        header h1 a:hover .char-i { transition-delay: 0.1s; color: #38bdf8; }
+        header h1 a:hover .char-m { transition-delay: 0.15s; color: #38bdf8; }
+        header h1 a:hover .char-e { transition-delay: 0.2s; color: #38bdf8; }
+        header h1 a:hover .char-r { transition-delay: 0.25s; color: #38bdf8; }
+        header h1 a:hover .char-a { transition-delay: 0.3s; color: #38bdf8; }
+
+        header h1 a .char-a { transition-delay: 0.0s; }
+        header h1 a .char-r { transition-delay: 0.05s; }
+        header h1 a .char-e { transition-delay: 0.1s; }
+        header h1 a .char-m { transition-delay: 0.15s; }
+        header h1 a .char-i { transition-delay: 0.2s; }
+        header h1 a .char-u { transition-delay: 0.25s; }
+        header h1 a .char-q { transition-delay: 0.3s; }
+
+        header p {
+            font-size: 1.25rem;
+            color: #ffffff;
+            font-weight: 600;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .header-tag {
+            display: block;
+            width: fit-content;
+            margin: 0 auto 1.25rem auto;
+            background-color: var(--primary);
+            color: #ffffff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+            padding: 3.5rem 1.5rem;
+        }
+
+        .section-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.85rem;
+            color: var(--text-main);
+            margin-bottom: 1.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* PILARES PRINCIPALES CON ENLACES */
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.75rem;
+            margin-bottom: 4rem;
+        }
+
+        .pillar-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .pillar-card h3 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--bg-color);
+        }
+
+        .pillar-card h3 a {
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: color 0.2s ease;
+        }
+
+        .pillar-card h3 a:hover {
+            color: var(--primary-hover);
+        }
+
+        .pillar-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .pillar-list li {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .pillar-list li a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .pillar-list li a:hover {
+            color: var(--primary);
+        }
+
+        /* PRODUCCIÓN ACADÉMICA CON ENLACES */
+        .academic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 4rem;
+        }
+
+        .academic-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .academic-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+        }
+
+        .academic-card h4 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.1rem;
+        }
+
+        .academic-card h4 a {
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: color 0.2s ease;
+        }
+
+        .academic-card:hover h4 a {
+            color: var(--primary);
+        }
+
+        /* METODOLOGÍA SMART DETALLADA CON ENLACES */
+        .smart-section {
+            background-color: #f1f5f9;
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 2.25rem;
+            margin-bottom: 4rem;
+        }
+
+        .smart-section h3 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .smart-acronym {
+            display: inline-block;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+        }
+
+        .smart-description {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .smart-steps {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1rem;
+        }
+
+        .smart-steps li {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .smart-steps li:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .smart-steps strong {
+            display: block;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .smart-steps strong a {
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: color 0.2s ease;
+        }
+
+        .smart-steps strong a:hover {
+            color: var(--primary-hover);
+        }
+
+        /* C3 NEXUS CON ENLACES */
+        .nexus-section {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 3rem 2.5rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nexus-header {
+            margin-bottom: 2rem;
+        }
+
+        .nexus-tag {
+            color: #38bdf8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .nexus-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.85rem;
+            color: #ffffff;
+            margin-top: 0.25rem;
+        }
+
+        .nexus-title a {
+            color: #ffffff;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s ease;
+        }
+
+        .nexus-title a:hover {
+            color: #38bdf8;
+        }
+
+        .nexus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .nexus-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            font-size: 0.95rem;
+            transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .nexus-item:hover {
+            transform: translateY(-2px);
+            border-color: #38bdf8;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .nexus-item a {
+            color: #e2e8f0;
+            text-decoration: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            transition: color 0.2s ease;
+        }
+
+        .nexus-item a:hover {
+            color: #38bdf8;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header {
+                padding: 3.5rem 1.5rem;
+            }
+            header h1 {
+                font-size: 2.1rem;
+            }
+            header p {
+                font-size: 1.05rem;
+            }
+            .top-bar-container {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+
+        /* PIE DE PÁGINA */
+        footer {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            background-color: #0f172a;
+            color: #ffffff;
+            font-size: 0.875rem;
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        footer p {
+            color: #ffffff;
+        }
+
+        /* -------------------------------------------------- */
+        /* CUENTA DEL VISITANTE E INSTITUTO 3D                */
+        /* -------------------------------------------------- */
+        .nav-right { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; justify-content: center; }
+        .account-btn {
+            display: inline-flex; align-items: center; gap: .45rem; padding: .4rem .85rem; border: 1px solid rgba(56, 189, 248, .55); border-radius: 9999px;
+            background: rgba(56, 189, 248, .08); color: #e2e8f0; font: 600 .8rem/1 inherit; font-family: inherit; cursor: pointer; transition: background-color .2s ease, border-color .2s ease;
+        }
+        .account-btn:hover, .account-btn:focus-visible { background: rgba(56, 189, 248, .2); border-color: #38bdf8; outline: none; }
+        .account-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+        .account-btn.signed .account-dot { background: #34d399; box-shadow: 0 0 6px #34d399; }
+
+        .tour-section {
+            display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 2rem; align-items: center;
+            background: linear-gradient(135deg, #0b1329 0%, #13254a 60%, #0f766e 140%); color: #e2e8f0; border-radius: 16px; padding: 2.5rem; margin-bottom: 4rem; box-shadow: var(--shadow-lg);
+        }
+        .tour-tag { color: #38bdf8; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        .tour-section h2 { font-family: Georgia, "Times New Roman", serif; font-size: 2rem; color: #ffffff; margin: .25rem 0 .5rem; }
+        .tour-motto { color: #fcd34d; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; margin-bottom: 1rem; }
+        .tour-section p { color: #cbd5e1; }
+        .tour-card { background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; padding: 1.5rem; }
+        .tour-card h3 { font-family: Georgia, "Times New Roman", serif; color: #ffffff; font-size: 1.2rem; margin-bottom: .35rem; }
+        .tour-status { color: #cbd5e1; font-size: .92rem; margin-bottom: 1rem; }
+        .runes { display: flex; gap: .45rem; margin-bottom: 1.1rem; }
+        .runes i { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(252, 211, 77, .4); color: rgba(252, 211, 77, .5); font-style: normal; font-size: .9rem; }
+        .runes i.on { border-color: #67e8f9; color: #ffffff; background: rgba(103, 232, 249, .22); box-shadow: 0 0 10px rgba(103, 232, 249, .6); }
+        .btn-row { display: flex; flex-wrap: wrap; gap: .6rem; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .7rem 1.15rem; border-radius: 10px; border: 1px solid transparent; font: 600 .92rem/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; transition: transform .15s ease, background-color .2s ease, border-color .2s ease; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-primary { background: var(--primary); color: #ffffff; } .btn-primary:hover { background: var(--primary-hover); }
+        .btn-gold { background: linear-gradient(180deg, #f59e0b, #d97706); color: #1c1203; }
+        .btn-ghost { background: transparent; color: #e2e8f0; border-color: rgba(255, 255, 255, .35); } .btn-ghost:hover { border-color: #38bdf8; color: #38bdf8; }
+        .btn:disabled { opacity: .6; cursor: progress; transform: none; }
+        .area-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: .5rem; vertical-align: 1px; }
+
+        /* Ventana de cuenta */
+        #account-modal { position: fixed; inset: 0; z-index: 9000; display: none; place-items: center; padding: 1rem; background: rgba(15, 23, 42, .6); backdrop-filter: blur(4px); }
+        #account-modal.open { display: grid; }
+        .am-card { width: min(440px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 1.75rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .35); position: relative; }
+        .am-close { position: absolute; top: .75rem; right: .75rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; }
+        .am-kicker { color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .am-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; margin: .2rem 0 .25rem; }
+        .am-motto { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; }
+        .am-card p { color: var(--text-muted); font-size: .92rem; }
+        .am-form label { display: flex; flex-direction: column; gap: .3rem; margin: .7rem 0; font-size: .85rem; font-weight: 600; color: var(--text-main); }
+        .am-form input { padding: .65rem .75rem; border: 1px solid var(--border-color); border-radius: 8px; font: 400 .95rem/1.3 inherit; font-family: inherit; }
+        .am-form input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+        .am-err { min-height: 1.2em; margin: .35rem 0; color: #b91c1c; font-size: .85rem; } .am-err.ok { color: #047857; }
+        .am-links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); }
+        .am-link { border: 0; background: none; color: var(--primary); font: 600 .85rem/1.2 inherit; font-family: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+        .am-card .btn-ghost { color: var(--text-main); border-color: var(--border-color); } .am-card .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
+        .am-card .runes i { border-color: #fcd34d; color: #b45309; } .am-card .runes i.on { border-color: #0e7490; background: #0e7490; color: #ffffff; box-shadow: none; }
+        .am-note { font-size: .8rem !important; color: #64748b !important; margin-top: .5rem; }
+
+        @media (max-width: 860px) { .tour-section { grid-template-columns: 1fr; padding: 1.75rem; } }
+            header.page-hero { text-align: left; padding: 4rem 3rem 3.5rem; background: linear-gradient(120deg, rgba(11,19,41,.92), rgba(11,19,41,.55)), url('../Quimera.webp'); background-size: cover; background-position: center; border-bottom: 4px solid var(--area, var(--primary)); }
+        header.page-hero .hero-inner { max-width: 1150px; margin: 0 auto; }
+        header.page-hero .kicker { display: inline-block; background: var(--area, var(--primary)); color: #fff; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: .3rem .75rem; border-radius: 9999px; margin-bottom: 1rem; }
+        header.page-hero h1 { text-align: left; font-size: 2.8rem; letter-spacing: .01em; }
+        header.page-hero p { margin: .75rem 0 0; text-align: left; max-width: 760px; font-weight: 500; }
+        .crumbs { font-size: .85rem; margin-bottom: 1rem; } .crumbs a { color: #93c5fd; text-decoration: none; } .crumbs a:hover { text-decoration: underline; }
+        .station-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+        .station-card { background: var(--card-bg); border: 1px solid var(--border-color); border-top: 4px solid var(--area, var(--primary)); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow); }
+        .station-card .num { color: var(--area, var(--primary)); font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+        .station-card h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; margin: .25rem 0 .35rem; }
+        .station-card .tag { color: var(--accent); font-style: italic; font-size: .92rem; margin-bottom: .75rem; }
+        .station-card ul { padding-left: 1.1rem; color: var(--text-muted); font-size: .92rem; } .station-card li { margin: .2rem 0; }
+        .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .ref-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow); }
+        .ref-card strong { display: block; font-family: Georgia, serif; } .ref-card small { color: var(--accent); font-weight: 600; } .ref-card p { color: var(--text-muted); font-size: .9rem; margin-top: .35rem; }
+        .classics { list-style: none; display: grid; gap: .5rem; margin-bottom: 4rem; } .classics li { background: #f1f5f9; border-left: 4px solid var(--area, var(--primary)); border-radius: 6px; padding: .65rem 1rem; color: var(--text-main); font-size: .95rem; }
+        .cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; background: linear-gradient(135deg, #0b1329, #13254a); color: #e2e8f0; border-radius: 14px; padding: 2rem; box-shadow: var(--shadow-lg); }
+        .cta h2 { font-family: Georgia, serif; color: #fff; font-size: 1.5rem; } .cta p { color: #cbd5e1; max-width: 620px; }
+        .cta .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .8rem 1.25rem; border-radius: 10px; background: linear-gradient(180deg, #f59e0b, #d97706); color: #1c1203; font-weight: 700; text-decoration: none; }
+        .sala-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+        .sala { background: var(--card-bg); border: 1px solid var(--border-color); border-top: 4px solid var(--area); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow); }
+        .sala .num { color: var(--area); font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+        .sala h3 { font-family: Georgia, serif; font-size: 1.2rem; margin: .25rem 0 .5rem; } .sala > p { color: var(--text-muted); font-size: .92rem; margin-bottom: .75rem; }
+        .sala .meta { font-size: .85rem; font-weight: 600; color: var(--text-main); margin-bottom: .5rem; }
+        .sala details { border-top: 1px solid var(--border-color); padding: .5rem 0; } .sala summary { cursor: pointer; font-weight: 600; font-size: .92rem; color: var(--text-main); }
+        .sala summary span { color: var(--text-muted); font-weight: 500; } .sala details ol { padding: .4rem 0 .2rem 1.3rem; color: var(--text-muted); font-size: .88rem; } .sala details li { margin: .15rem 0; }
+        .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 3.5rem; }
+        .how div { background: #f1f5f9; border-radius: 10px; padding: 1.1rem 1.25rem; } .how strong { display: block; color: var(--primary); margin-bottom: .25rem; } .how p { color: var(--text-muted); font-size: .92rem; }
+        @media (max-width: 768px) { header.page-hero { padding: 3rem 1.5rem; } header.page-hero h1 { font-size: 2rem; } }
+
+        .area-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 4rem; }
+        .area-card { display: flex; flex-direction: column; background: var(--card-bg); border: 1px solid var(--border-color); border-top: 4px solid var(--area); border-radius: 12px; padding: 1.5rem; box-shadow: var(--shadow); text-decoration: none; color: inherit; transition: transform .2s ease, border-color .2s ease; }
+        .area-card:hover { transform: translateY(-3px); border-color: var(--area); }
+        .area-card .num { color: var(--area); font-weight: 700; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+        .area-card h3 { font-family: Georgia, serif; font-size: 1.2rem; margin: .25rem 0 .5rem; color: var(--text-main); }
+        .area-card p { color: var(--text-muted); font-size: .92rem; flex: 1; } .area-card .go { margin-top: .9rem; color: var(--area); font-weight: 700; font-size: .9rem; }
+    </style>
+</head>
+<body style="--area: #d0a23a">
+    <div id="intro-overlay"></div>
+    <nav class="top-bar" aria-label="Navegación principal">
+        <div class="top-bar-container">
+            <a href="../index.html" class="brand-logo">QUIMERA</a>
+            <ul class="nav-links">
+                <li><a href="../index.html">Inicio</a></li>
+                <li><a href="index.html">Conocimiento</a></li>
+                <li class="q3d"><a data-q3d href="../index.html#instituto">Instituto 3D</a></li>
+            </ul>
+        </div>
+    </nav>
+    <header class="page-hero">
+        <div class="hero-inner">
+            <div class="crumbs"><a href="../index.html">Inicio</a> › <a href="index.html">Conocimiento</a> › Educación</div>
+            <span class="kicker">Área del conocimiento 09</span>
+            <h1>Educación y Desarrollo Profesional</h1>
+            <p>Cómo aprenden los profesionales de la salud, cómo se enseña y evalúa la competencia y cómo se mantiene a lo largo de la vida.</p>
+        </div>
+    </header>
+    <main class="container">
+        <section>
+            <h2 class="section-title">Seis estaciones de estudio</h2>
+            <p style="color:var(--text-muted);margin:-0.75rem 0 1.5rem">Así está organizada esta área en seis estaciones<span class="q3d">, dentro del <strong>Área Académica</strong> del Instituto Quimera 3D</span>: cada estación reúne sus temas, glosario, lecturas para profundizar y narración en audio.</p>
+            <div class="station-grid">
+            <article class="station-card"><span class="num">Estación I</span><h3>Teorías del aprendizaje</h3><p class="tag">Entender cómo aprenden los adultos para enseñar mejor.</p><ul><li>Andragogía</li><li>Aprendizaje experiencial</li><li>Otras teorías útiles</li></ul></article>
+            <article class="station-card"><span class="num">Estación II</span><h3>Educación basada en competencias</h3><p class="tag">Definir lo que el profesional debe ser capaz de hacer.</p><ul><li>Marcos de competencias</li><li>Actividades profesionales confiables (EPA)</li><li>Hitos y trayectorias</li></ul></article>
+            <article class="station-card"><span class="num">Estación III</span><h3>Metodologías activas</h3><p class="tag">Aprender haciendo, discutiendo y simulando.</p><ul><li>Estrategias</li><li>Simulación clínica</li><li>Enseñanza en la práctica clínica</li></ul></article>
+            <article class="station-card"><span class="num">Estación IV</span><h3>Evaluación del aprendizaje</h3><p class="tag">Lo que se evalúa es lo que se aprende.</p><ul><li>La pirámide de Miller (1990)</li><li>Instrumentos</li><li>Retroalimentación</li></ul></article>
+            <article class="station-card"><span class="num">Estación V</span><h3>Desarrollo profesional continuo</h3><p class="tag">La formación no termina con el título.</p><ul><li>Educación médica continua</li><li>Aprendizaje autodirigido</li><li>Carrera académica</li></ul></article>
+            <article class="station-card"><span class="num">Estación VI</span><h3>Bienestar, liderazgo y trabajo en equipo</h3><p class="tag">Cuidar a quienes cuidan.</p><ul><li>Agotamiento profesional</li><li>Estrategias</li><li>Liderazgo y equipos</li></ul></article>
+            </div>
+        </section>
+        <section>
+            <h2 class="section-title">Programa formativo · sala de cine 09</h2>
+            <p style="color:var(--text-muted);margin:-0.75rem 0 1.25rem">Para quienes enseñan y aprenden en salud: teorías, competencias, metodologías activas, evaluación y desarrollo profesional. 6 módulos y 24 lecciones en video, audio y texto.</p>
+            <ul class="classics">
+            <li><strong>Módulo 1 · Teorías del aprendizaje</strong> — Conductismo, cognitivismo y constructivismo; Aprendizaje del adulto; Aprendizaje experiencial y reflexivo; Ciencia cognitiva del aprendizaje.</li>
+            <li><strong>Módulo 2 · Educación basada en competencias</strong> — Marcos de competencias; Actividades profesionales confiables; Diseño curricular; Objetivos de aprendizaje.</li>
+            <li><strong>Módulo 3 · Metodologías activas</strong> — Aprendizaje basado en problemas; Aula invertida y aprendizaje en equipos; Simulación clínica; Educación digital.</li>
+            <li><strong>Módulo 4 · Evaluación del aprendizaje</strong> — Principios de evaluación; Exámenes escritos; Evaluación clínica; Retroalimentación.</li>
+            <li><strong>Módulo 5 · Desarrollo profesional continuo</strong> — Aprendizaje a lo largo de la vida; Educación médica continua; Mentoría y tutoría; Investigación en educación.</li>
+            <li><strong>Módulo 6 · Bienestar, liderazgo y trabajo en equipo</strong> — Bienestar y agotamiento profesional; Liderazgo en salud; Trabajo en equipo interprofesional; Comunicación efectiva.</li>
+            </ul>
+        </section>
+        <section>
+            <h2 class="section-title">Revistas de referencia</h2>
+            <div class="ref-grid">
+            <div class="ref-card"><strong>Medical Education</strong><small>Wiley · ASME</small><p>Investigación en educación médica.</p></div>
+            <div class="ref-card"><strong>Academic Medicine</strong><small>AAMC</small><p>Educación y medicina académica.</p></div>
+            <div class="ref-card"><strong>Medical Teacher</strong><small>Taylor &amp; Francis · AMEE</small><p>Práctica e innovación docente.</p></div>
+            <div class="ref-card"><strong>BMC Medical Education</strong><small>BMC · Springer Nature</small><p>Educación en ciencias de la salud, acceso abierto.</p></div>
+            </div>
+        </section>
+        <section>
+            <h2 class="section-title">Obras clásicas</h2>
+            <ul class="classics">
+            <li>Swanwick. Understanding Medical Education.</li>
+            <li>Dent, Harden y Hunt. A Practical Guide for Medical Teachers.</li>
+            <li>Knowles. The Adult Learner.</li>
+            </ul>
+        </section>
+        <section class="cta q3d">
+            <div>
+                <h2>Explora esta área en el Instituto Quimera 3D</h2>
+                <p>Recorre sus seis estaciones en el Área Académica, pon a prueba tus conocimientos con su cuestionario y continúa en la <strong>sala de cine 09</strong> del Área Formativa.</p>
+            </div>
+            <a class="btn" data-q3d href="../index.html#instituto">Entrar al Instituto 3D &rarr;</a>
+        </section>
+        <nav style="display:flex;justify-content:space-between;gap:1rem;margin-top:2rem;font-weight:600" aria-label="Otras áreas">
+            <a href="traduccion.html" style="color:var(--primary);text-decoration:none">&larr; Traducción</a>
+            <a href="index.html" style="color:var(--primary);text-decoration:none">Las diez áreas</a>
+            <a href="ia-en-salud.html" style="color:var(--primary);text-decoration:none">IA y Tecnología &rarr;</a>
+        </nav>
+    </main>
+    <footer>
+        <p id="footer-p">&bull; &copy; 2026 Instituto Quimera. &bull; Centro de Investigación, Docencia, Servicio y Difusión. &bull; Dr.C. Cesar Cerezo Camacho. &bull; Todos los derechos reservados. &bull;</p>
+    </footer>
+    <script>
+        // 1. Efecto al ingresar a la página: mantiene la capa blanca difuminada 1 segundo y luego la desvanece
+        window.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('intro-overlay');
+            setTimeout(() => {
+                overlay.classList.add('fade-out');
+            }, 1000); 
+
+            // Script de autocorrección dinámica del año actual en el footer
+            const footerP = document.getElementById('footer-p');
+            if (footerP) {
+                footerP.innerHTML = footerP.innerHTML.replace('2026', new Date().getFullYear());
+            }
+        });
+
+        // 2. Efecto al hacer clic en CUALQUIER enlace para difuminar la página antes de salir
+        const allLinks = document.querySelectorAll('a[href]');
+        allLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Prevenir que el efecto se active en enlaces internos (anclajes como #pilares)
+                // o en enlaces que abren en una nueva pestaña (target="_blank")
+                const href = this.getAttribute('href');
+                if (href.startsWith('#') || this.target === '_blank' || this.hasAttribute('data-no-fade')) {
+                    return; 
+                }
+
+                e.preventDefault(); 
+                const targetUrl = this.href;
+                
+                // Activar la capa blanca
+                document.body.classList.add('blurred-page');
+                
+                setTimeout(() => {
+                    window.location.href = targetUrl;
+                }, 400);
+            });
+        });
+
+        // 3. Limpieza del estado de la caché al retroceder (bfcache)
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                // Removemos la clase que difumina la página
+                document.body.classList.remove('blurred-page');
+                
+                // Nos aseguramos de que el overlay vuelva a ser transparente
+                const overlay = document.getElementById('intro-overlay');
+                if (overlay) {
+                    overlay.classList.add('fade-out');
+                }
+            }
+        });
+    </script>
+    <script>(function(){if(!document.documentElement.classList.contains('navegante'))return;var u=atob('aHR0cHM6Ly9xdWltZXJhYzMuZ2l0aHViLmlvL1F1aW1lcmFDMy1HQUFWLw==');document.querySelectorAll('a[data-q3d]').forEach(function(a){a.href=u});})();</script>
+</body>
+</html>
