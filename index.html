@@ -538,7 +538,13 @@
         #account-modal.open { display: grid; }
         .am-card { width: min(440px, 100%); max-height: calc(100vh - 2rem); overflow-y: auto; background: #ffffff; border-radius: 16px; padding: 1.75rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .35); position: relative; }
         .am-close { position: absolute; top: .75rem; right: .75rem; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-color); background: #ffffff; color: var(--text-muted); font-size: 1.25rem; cursor: pointer; }
-        .am-kicker { color: var(--primary); font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+        .am-kicker { display: block; color: var(--primary); font: 700 1.75rem/1.15 Georgia, "Times New Roman", serif; letter-spacing: .08em; text-transform: uppercase; }
+        /* v18 · recuadro centrado; etiquetas de los campos a la izquierda; botones y enlaces en los extremos */
+        .am-card { text-align: center; } .am-form label { text-align: left; } .am-card .btn-row { justify-content: center; }
+        .am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem .6rem; align-items: center; margin-top: .4rem; }
+        .am-grid > :nth-child(odd) { justify-self: start; text-align: left; } .am-grid > :nth-child(even) { justify-self: end; text-align: right; }
+        .am-grid .btn { white-space: nowrap; padding-left: .95rem; padding-right: .95rem; }
+        .am-dur { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .6rem; }
         .am-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.6rem; margin: .2rem 0 .25rem; }
         .am-motto { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1rem; }
         .am-card p { color: var(--text-muted); font-size: .92rem; }
@@ -551,6 +557,27 @@
         .am-card .btn-ghost { color: var(--text-main); border-color: var(--border-color); } .am-card .btn-ghost:hover { color: var(--primary); border-color: var(--primary); }
         .am-card .runes i { border-color: #fcd34d; color: #b45309; } .am-card .runes i.on { border-color: #0e7490; background: #0e7490; color: #ffffff; box-shadow: none; }
         .am-note { font-size: .8rem !important; color: #64748b !important; margin-top: .5rem; }
+
+        /* v20 · plantilla del Instituto Quimera 3D para la ventana de cuenta */
+        #account-modal { background: rgba(2, 4, 8, .62); }
+        #account-modal .am-card { width: min(460px, 100%); padding: 22px 22px 18px; border: 1px solid #c79a55; border-radius: 16px; background: rgba(10, 10, 14, .96); box-shadow: 0 0 60px rgba(199, 154, 85, .18); color: #efe6d6; font: 400 .86rem/1.45 Manrope, system-ui, Arial, sans-serif; }
+        #account-modal .am-kicker { color: #c79a55; font: 700 1.72rem/1.15 Cinzel, Georgia, "Times New Roman", serif; letter-spacing: .08em; }
+        #account-modal .am-card h2 { margin: 4px 0 2px; font: 600 1.45rem/1.2 Cinzel, Georgia, serif; color: #fff4dc; }
+        #account-modal .am-card .am-motto { margin: 0 0 14px; color: #8fd5e1; font-size: .74rem; font-weight: 400; letter-spacing: .08em; }
+        #account-modal .am-card p { margin: 6px 0 10px; color: #d6cbb6; font-size: .86rem; } #account-modal .am-card p strong { color: #fff4dc; }
+        #account-modal .am-close { top: 8px; right: 10px; width: 32px; height: 32px; border: 0; background: transparent; color: #c9bba3; font-size: 1.45rem; }
+        #account-modal .am-close:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+        #account-modal .am-form label { margin: 8px 0; color: #d6cbb6; font-size: .78rem; font-weight: 400; }
+        #account-modal .am-form input { padding: 9px 10px; border: 1px solid rgba(255, 255, 255, .2); background: rgba(0, 0, 0, .4); color: #fff; font-size: .9rem; }
+        #account-modal .am-form input:focus { outline: 2px solid #8fd5e1; border-color: rgba(255, 255, 255, .2); }
+        #account-modal .am-err { color: #ff9a8a; font-size: .78rem; } #account-modal .am-err.ok { color: #9fe3b0; }
+        #account-modal .am-links { border-top: 1px solid rgba(255, 255, 255, .1); }
+        #account-modal .am-link { color: #8fd5e1; font: 500 .78rem/1.25 inherit; font-family: inherit; padding: 6px 2px; text-underline-offset: 3px; }
+        #account-modal .btn { padding: 9px 14px; border-radius: 9px; border: 1px solid #c79a55; background: rgba(255, 255, 255, .04); color: #fff4dc; font: 600 .8rem/1 inherit; font-family: inherit; white-space: nowrap; transform: none; }
+        #account-modal .btn-primary { background: linear-gradient(180deg, #c79a55, #9c7438); color: #140d05; border-color: #e3c27f; } #account-modal .btn-primary:hover { filter: brightness(1.08); }
+        #account-modal .btn-ghost { background: rgba(255, 255, 255, .04); color: #fff4dc; border-color: #c79a55; } #account-modal .btn-ghost:hover { background: rgba(199, 154, 85, .16); color: #fff4dc; border-color: #e3c27f; }
+        #account-modal .am-note { color: #a99c86 !important; font-size: .74rem !important; }
+        #account-modal .runes i { border-color: rgba(234, 210, 160, .45); color: rgba(234, 210, 160, .7); } #account-modal .runes i.on { border-color: #8ff0ff; background: rgba(143, 240, 255, .25); color: #fff; }
 
         @media (max-width: 860px) { .tour-section { grid-template-columns: 1fr; padding: 1.75rem; } }
     </style>
@@ -859,15 +886,35 @@
             }
         }
 
+        /* v20 · campanada (la misma que convoca a Belerofonte en el Instituto 3D) al cerrar sesión */
+        let AC = null;
+        function bell() {
+            try {
+                AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+                const now = AC.currentTime, base = 146.8, out = AC.createGain(); out.gain.value = .9; out.connect(AC.destination);
+                [[1, .22, 6], [2, .12, 4.5], [2.76, .1, 3.5], [3.0, .06, 3], [5.4, .05, 2], [8.9, .025, 1.2]].forEach(([m, a, d]) => {
+                    const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = base * m;
+                    g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(a, now + .008); g.gain.exponentialRampToValueAtTime(.0001, now + d);
+                    o.connect(g); g.connect(out); o.start(now); o.stop(now + d + .1);
+                });
+            } catch (e) {}
+        }
+        /* v18 · duración de la sesión (compartida con todas las páginas y con el Instituto 3D) */
+        const SES = { KEY: 'institutoQuimera.sesion.v1', OPTS: [['Una hora', 3600e3], ['Un día', 864e5], ['Una semana', 6048e5], ['Un mes', 2592e6]] };
+        const sesGet = () => { try { return JSON.parse(localStorage.getItem(SES.KEY) || 'null'); } catch (e) { return null; } };
+        const sesSet = (uid, ms) => { try { localStorage.setItem(SES.KEY, JSON.stringify({ uid, hasta: Date.now() + ms, ms })); } catch (e) {} };
+        const sesClear = () => { try { localStorage.removeItem(SES.KEY); } catch (e) {} };
+        const sesExpired = (u) => { const r = sesGet(); return !!(u && r && r.uid === u.uid && Date.now() > r.hasta); };
         function view(v) {
             const b = $('am-body');
-            if (v === 'login') b.innerHTML = `<form class="am-form" data-f="login"><p>Inicia sesión con tu cuenta del Instituto Quimera.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña<input type="password" name="p" autocomplete="current-password" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Iniciar sesión</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="forgot">¿Olvidaste tu contraseña?</button><button type="button" class="am-link" data-v="signup">Crear una cuenta nueva</button></div>`;
+            if (v === 'login') b.innerHTML = `<form class="am-form" data-f="login"><p>Inicia sesión con tu cuenta del Instituto Quimera.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña<input type="password" name="p" autocomplete="current-password" required></label><p class="am-err" role="alert"></p><div class="am-grid"><button type="button" class="btn btn-ghost" data-v="signup">Crear una cuenta nueva</button><button type="submit" class="btn btn-primary">Iniciar sesión</button><button type="button" class="am-link" data-v="forgot">¿Olvidaste tu contraseña?</button>${isNav() && INSTITUTO_3D_URL ? `<a class="am-link" href="${INSTITUTO_3D_URL}">Explorar sin guardar el avance</a>` : '<button type="button" class="am-link" data-v="close">Explorar sin iniciar sesión</button>'}</div></form>`;
             else if (v === 'signup') b.innerHTML = `<form class="am-form" data-f="signup"><p>Con tu cuenta, tu avance en el Instituto Quimera te acompaña en cualquier computadora o celular.</p><label>Tu nombre<input name="n" maxlength="40" autocomplete="name" required></label><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña (mínimo 6 caracteres)<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><label>Confirma la contraseña<input type="password" name="p2" minlength="6" autocomplete="new-password" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Crear cuenta</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="login">Ya tengo cuenta</button></div>`;
             else if (v === 'forgot') b.innerHTML = `<form class="am-form" data-f="forgot"><p>Te enviaremos un correo para crear una contraseña nueva.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Enviar correo</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="login">Volver</button></div>`;
             else if (v === 'account' && !isNav()) b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="btn-row" style="margin-top:1rem"><button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div>`;
             else if (v === 'account') b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="runes" style="margin:1rem 0">${runeRow()}</div><p>${esc(summary())}</p><div class="btn-row" style="margin-top:1rem">${tourLink(S.prog && S.prog.quest ? 'Continuar mi recorrido' : 'Comenzar mi recorrido', 'btn-primary')}<button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div><p class="am-note">Para reiniciar tu visita, abre la Bitácora dentro del Instituto 3D.</p>`;
+            else if (v === 'dur') b.innerHTML = `<p><strong>¿Por cuánto tiempo deseas mantener activa tu sesión?</strong></p><p>Pasado ese tiempo se te pedirá iniciar sesión de nuevo. Tu avance queda guardado en tu cuenta.</p><div class="am-dur">${SES.OPTS.map(([t, ms], i) => `<button type="button" class="btn ${i === 1 ? 'btn-primary' : 'btn-ghost'}" data-v="dur-${ms}">${t}</button>`).join('')}</div>`;
             else if (v === 'out') b.innerHTML = `<p>Has iniciado sesión como <strong>${esc(userName())}</strong>${S.user.email ? ' · ' + esc(S.user.email) : ''}.</p><div class="btn-row" style="margin-top:1rem"><button type="button" class="btn btn-primary" data-v="close">Continuar</button><button type="button" class="btn btn-ghost" data-v="logout" style="margin-left:auto">Cerrar sesión</button></div>`;
-            $('am-title').textContent = { login: 'Iniciar sesión', signup: 'Crear tu cuenta', forgot: 'Recuperar contraseña', account: 'Tu cuenta', out: 'Tu sesión' }[v];
+            $('am-title').textContent = { login: 'Iniciar sesión', signup: 'Crear tu cuenta', forgot: 'Recuperar contraseña', account: 'Tu cuenta', out: 'Tu sesión', dur: 'Mantener la sesión' }[v];
             if (window.QXEye) window.QXEye.attach(b);
             const f = b.querySelector('input, a, button'); if (f) setTimeout(() => f.focus(), 50);
         }
@@ -886,13 +933,13 @@
                 } else if (f.dataset.f === 'forgot') {
                     await S.A.sendPasswordResetEmail(S.auth, String(fd.get('e')).trim()); err.className = 'am-err ok'; err.textContent = 'Listo: revisa tu correo (y la carpeta de spam) para crear tu contraseña nueva.'; btn.disabled = false; return;
                 }
-                S.user = S.auth.currentUser; await loadProgress(); render(); view('account');
+                S.user = S.auth.currentUser; await loadProgress(); render(); view('dur');
             } catch (x) { err.textContent = errMsg(x); btn.disabled = false; }
         }
 
         document.addEventListener('click', async (e) => {
             const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return; }
-            const v = e.target.closest('#account-modal [data-v]'); if (v) { if (v.dataset.v === 'logout') { await S.A.signOut(S.auth); S.user = null; S.prog = null; render(); close(); } else if (v.dataset.v === 'close') close(); else view(v.dataset.v); }
+            const v = e.target.closest('#account-modal [data-v]'); if (v) { if (v.dataset.v.startsWith('dur-')) { if (S.user) sesSet(S.user.uid, +v.dataset.v.slice(4)); view('account'); } else if (v.dataset.v === 'logout') { bell(); sesClear(); await S.A.signOut(S.auth); S.user = null; S.prog = null; render(); close(); } else if (v.dataset.v === 'close') close(); else view(v.dataset.v); }
         });
         $('account-btn').addEventListener('click', () => open(S.user ? 'out' : 'login'));
         $('am-close').addEventListener('click', close);
@@ -904,7 +951,8 @@
         try {
             const [app, A, F] = await Promise.all([import(FB_BASE + 'firebase-app.js'), import(FB_BASE + 'firebase-auth.js'), import(FB_BASE + 'firebase-firestore.js')]);
             const fa = app.initializeApp(FB_CONFIG); S.A = A; S.F = F; S.auth = A.getAuth(fa); S.auth.languageCode = 'es'; S.db = F.getFirestore(fa); S.ok = true;
-            A.onAuthStateChanged(S.auth, async (u) => { S.user = u; await loadProgress(); render(); });
+            A.onAuthStateChanged(S.auth, async (u) => { if (sesExpired(u)) { try { await A.signOut(S.auth); } catch (x) {} sesClear(); u = null; } S.user = u; await loadProgress(); render(); });
+            setInterval(async () => { if (S.user && sesExpired(S.user)) { try { await A.signOut(S.auth); } catch (x) {} sesClear(); S.user = null; S.prog = null; render(); } }, 60e3);
         } catch (e) { S.ok = false; render(); }
     </script>
 
