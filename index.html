@@ -752,6 +752,7 @@
     <footer>
         <p id="footer-p">&bull; &copy; 2026 Instituto Quimera. &bull; Centro de Investigación, Docencia, Servicio y Difusión. &bull; Dr.C. Cesar Cerezo Camacho. &bull; Todos los derechos reservados. &bull;</p>
     </footer>
+    <script>/* año del pie */(function(){var y=String(new Date().getFullYear()),re=/(\u00a9\s*)20\d\d(?=\s*Instituto Quimera)/;document.querySelectorAll("footer, footer *").forEach(function(e){var a=e.getAttribute&&e.getAttribute("data-text");if(a&&re.test(a))e.setAttribute("data-text",a.replace(re,"$1"+y));e.childNodes.forEach(function(n){if(n.nodeType===3&&re.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(re,"$1"+y);});});})();</script>
 
     <script>
         // 1. Efecto al ingresar a la página: mantiene la capa blanca difuminada 1 segundo y luego la desvanece
@@ -846,7 +847,7 @@
         const tourLink = (label, cls) => isNav() && INSTITUTO_3D_URL ? `<a class="btn ${cls}" href="${INSTITUTO_3D_URL}">${label}</a>` : '';
 
         function render() {
-            const btn = $('account-btn'); btn.classList.toggle('signed', !!S.user); $('account-label').textContent = S.user ? `Hola, ${userName()}` : 'Iniciar sesión';
+            const btn = $('account-btn'); btn.classList.toggle('signed', !!S.user); $('account-label').textContent = S.user ? 'Cerrar sesión' : 'Iniciar sesión'; btn.title = S.user ? `Sesión iniciada: ${userName()}` : 'Inicia sesión con tu cuenta del Instituto Quimera';
             $('tour-runes').innerHTML = S.user ? runeRow() : RUNES.map(([g, n]) => `<i title="Runa ${n}">${g}</i>`).join('');
             if (!S.ok) { $('tour-status').textContent = 'El servicio de cuentas no está disponible en este momento. Puedes entrar al recorrido y guardar tu avance en este navegador.'; $('tour-actions').innerHTML = tourLink('Entrar al Instituto 3D', 'btn-gold'); return; }
             if (S.user) {
@@ -865,10 +866,12 @@
             else if (v === 'forgot') b.innerHTML = `<form class="am-form" data-f="forgot"><p>Te enviaremos un correo para crear una contraseña nueva.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><p class="am-err" role="alert"></p><div class="btn-row"><button type="submit" class="btn btn-primary">Enviar correo</button></div></form><div class="am-links"><button type="button" class="am-link" data-v="login">Volver</button></div>`;
             else if (v === 'account' && !isNav()) b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="btn-row" style="margin-top:1rem"><button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div>`;
             else if (v === 'account') b.innerHTML = `<p><strong>${esc(userName())}</strong> · ${esc(S.user.email || '')}</p><div class="runes" style="margin:1rem 0">${runeRow()}</div><p>${esc(summary())}</p><div class="btn-row" style="margin-top:1rem">${tourLink(S.prog && S.prog.quest ? 'Continuar mi recorrido' : 'Comenzar mi recorrido', 'btn-primary')}<button type="button" class="btn btn-ghost" data-v="logout">Cerrar sesión</button></div><p class="am-note">Para reiniciar tu visita, abre la Bitácora dentro del Instituto 3D.</p>`;
-            $('am-title').textContent = { login: 'Iniciar sesión', signup: 'Crear tu cuenta', forgot: 'Recuperar contraseña', account: 'Tu cuenta' }[v];
+            else if (v === 'out') b.innerHTML = `<p>Has iniciado sesión como <strong>${esc(userName())}</strong>${S.user.email ? ' · ' + esc(S.user.email) : ''}.</p><div class="btn-row" style="margin-top:1rem"><button type="button" class="btn btn-primary" data-v="close">Continuar</button><button type="button" class="btn btn-ghost" data-v="logout" style="margin-left:auto">Cerrar sesión</button></div>`;
+            $('am-title').textContent = { login: 'Iniciar sesión', signup: 'Crear tu cuenta', forgot: 'Recuperar contraseña', account: 'Tu cuenta', out: 'Tu sesión' }[v];
+            if (window.QXEye) window.QXEye.attach(b);
             const f = b.querySelector('input, a, button'); if (f) setTimeout(() => f.focus(), 50);
         }
-        function open(v) { if (!S.ok) { alert('El servicio de cuentas no está disponible en este momento.'); return; } view(S.user && v !== 'forgot' ? 'account' : v); $('account-modal').classList.add('open'); }
+        function open(v) { if (!S.ok) { alert('El servicio de cuentas no está disponible en este momento.'); return; } view(S.user && v !== 'forgot' ? (v === 'out' ? 'out' : 'account') : v); $('account-modal').classList.add('open'); }
         function close() { $('account-modal').classList.remove('open'); $('account-btn').focus(); }
 
         async function submit(e) {
@@ -889,9 +892,9 @@
 
         document.addEventListener('click', async (e) => {
             const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return; }
-            const v = e.target.closest('#account-modal [data-v]'); if (v) { if (v.dataset.v === 'logout') { await S.A.signOut(S.auth); S.user = null; S.prog = null; render(); close(); } else view(v.dataset.v); }
+            const v = e.target.closest('#account-modal [data-v]'); if (v) { if (v.dataset.v === 'logout') { await S.A.signOut(S.auth); S.user = null; S.prog = null; render(); close(); } else if (v.dataset.v === 'close') close(); else view(v.dataset.v); }
         });
-        $('account-btn').addEventListener('click', () => open('login'));
+        $('account-btn').addEventListener('click', () => open(S.user ? 'out' : 'login'));
         $('am-close').addEventListener('click', close);
         $('account-modal').addEventListener('click', (e) => { if (e.target.id === 'account-modal') close(); });
         $('account-modal').addEventListener('submit', submit);
@@ -905,5 +908,6 @@
         } catch (e) { S.ok = false; render(); }
     </script>
 
+    <script src="https://quimerac3.github.io/assets/qx-sitio.js" defer></script>
 </body>
 </html>
