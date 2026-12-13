@@ -1,3 +1,95 @@
+/* v33 · Instituto Quimera — verificación en dos pasos (opcional) con app de autenticación (TOTP nativo de Firebase Authentication con Identity Platform) */
+(function () {
+  if (window.QXMFA) return;
+  const INV = 'institutoQuimera.mfaInvite.v1', QR_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  const css = `#qxmfa{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,.72);backdrop-filter:blur(4px);font-family:Manrope,Inter,Arial,sans-serif}
+#qxmfa .c{width:min(440px,calc(100vw - 28px));max-height:calc(100vh - 28px);overflow:auto;background:linear-gradient(180deg,#0f1724,#070b12);border:1px solid rgba(199,154,85,.7);box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(114,201,216,.18) inset;border-radius:14px;padding:22px 22px 18px;color:#e6e9ed;text-align:center}
+#qxmfa .k{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#72c9d8;margin:0 0 6px}#qxmfa h2{font:700 1.25rem Cinzel,Georgia,serif;color:#f3dcaa;margin:0 0 10px}
+#qxmfa p{font-size:.88rem;line-height:1.5;color:#c9d2dc;margin:0 0 12px}#qxmfa .apps{font-size:.78rem;color:#9fdcea}
+#qxmfa .qr{display:inline-block;background:#fff;padding:10px;border-radius:8px;margin:4px 0 8px}#qxmfa .qr img,#qxmfa .qr canvas{display:block;width:180px;height:180px;image-rendering:pixelated}
+#qxmfa .sec{font:600 .82rem ui-monospace,Consolas,monospace;letter-spacing:.12em;background:#0a111b;border:1px dashed rgba(114,201,216,.5);padding:6px 8px;border-radius:6px;word-break:break-all;margin:0 0 12px;color:#bff4ff}
+#qxmfa input{width:100%;box-sizing:border-box;text-align:center;font:700 1.5rem ui-monospace,Consolas,monospace;letter-spacing:.42em;padding:10px;border-radius:8px;border:1px solid rgba(114,201,216,.55);background:#060a10;color:#fff;margin:2px 0 10px}
+#qxmfa .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#qxmfa button{flex:1 1 auto;min-width:110px;padding:10px 12px;border-radius:8px;border:1px solid rgba(199,154,85,.75);background:#18202c;color:#f3dcaa;font:600 .85rem Manrope,Arial,sans-serif;cursor:pointer}
+#qxmfa button.p{background:linear-gradient(180deg,#c79a55,#8f6a33);color:#0b0f16;border-color:#e3c07e}#qxmfa button.l{border:0;background:none;color:#8fa1b3;text-decoration:underline;min-width:0;flex:0 0 100%;font-weight:500}
+#qxmfa .e{min-height:1.2em;font-size:.8rem;color:#ff9a8a;margin:0 0 8px}#qxmfa .e.ok{color:#7ff0b0}`;
+  let root = null;
+  function shell(html) {
+    if (!document.getElementById('qxmfa-css')) { const s = document.createElement('style'); s.id = 'qxmfa-css'; s.textContent = css; document.head.appendChild(s); }
+    if (!root) { root = document.createElement('div'); root.id = 'qxmfa'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.className = 'open'; document.body.appendChild(root); root.addEventListener('keydown', (e) => e.stopPropagation()); }
+    root.innerHTML = `<div class="c">${html}</div>`; const i = root.querySelector('input'); if (i) setTimeout(() => i.focus(), 60); return root;
+  }
+  function close() { if (root) { root.remove(); root = null; } }
+  const $ = (s) => root.querySelector(s);
+  const msg = (t, ok) => { const e = $('.e'); if (e) { e.textContent = t || ''; e.className = 'e' + (ok ? ' ok' : ''); } };
+  const err = (x) => ({ 'auth/invalid-verification-code': 'Código incorrecto. Revisa tu app de autenticación e inténtalo otra vez.', 'auth/totp-challenge-timeout': 'El código expiró: escribe el más reciente.', 'auth/requires-recent-login': 'Por seguridad, cierra sesión y vuelve a entrar antes de activar la verificación en dos pasos.', 'auth/unverified-email': 'Primero confirma tu correo electrónico.', 'auth/operation-not-allowed': 'La verificación en dos pasos todavía no está habilitada en el Instituto. Inténtalo más tarde.', 'auth/admin-restricted-operation': 'La verificación en dos pasos todavía no está habilitada en el Instituto. Inténtalo más tarde.', 'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos.', 'auth/network-request-failed': 'Sin conexión a internet.' }[x && x.code] || 'No fue posible completar la verificación. Inténtalo de nuevo.');
+  const six = (v) => String(v || '').replace(/\D/g, '').slice(0, 6);
+  function loadQR() { return window.qrcode ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = QR_URL; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function readInv() { try { return JSON.parse(localStorage.getItem(INV) || '{}'); } catch (e) { return {}; } }
+  function writeInv(uid, v) { try { const d = readInv(); d[uid] = v; localStorage.setItem(INV, JSON.stringify(d)); } catch (e) {} }
+
+  /* Inicio de sesión: si la cuenta tiene autenticador, pide el código de 6 dígitos */
+  async function signIn(A, auth, email, pass) {
+    try { return await A.signInWithEmailAndPassword(auth, email, pass); }
+    catch (x) {
+      if (!x || x.code !== 'auth/multi-factor-auth-required' || !A.getMultiFactorResolver) throw x;
+      const resolver = A.getMultiFactorResolver(auth, x), hint = resolver.hints.find((h) => h.factorId === (A.TotpMultiFactorGenerator && A.TotpMultiFactorGenerator.FACTOR_ID || 'totp'));
+      if (!hint) throw x;
+      return await new Promise((resolve, reject) => {
+        shell(`<p class="k">Instituto Quimera · Verificación en dos pasos</p><h2>Código del autenticador</h2><p>Abre tu app de autenticación y escribe el código de 6 dígitos de <strong>Instituto Quimera</strong>.</p><form><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Código de 6 dígitos"><p class="e"></p><div class="row"><button type="button" data-x>Cancelar</button><button class="p" type="submit">Verificar</button></div></form>`);
+        const inp = $('input'); inp.addEventListener('input', () => { inp.value = six(inp.value); if (inp.value.length === 6) $('form').requestSubmit(); });
+        $('[data-x]').onclick = () => { close(); const e = new Error('Inicio de sesión cancelado.'); e.code = 'auth/cancelled-popup-request'; reject(e); };
+        $('form').onsubmit = async (e) => { e.preventDefault(); const code = six(inp.value); if (code.length !== 6) { msg('Escribe los 6 dígitos.'); return; }
+          const b = $('button.p'); b.disabled = true; msg('');
+          try { const as = A.TotpMultiFactorGenerator.assertionForSignIn(hint.uid, code); const cr = await resolver.resolveSignIn(as); close(); resolve(cr); }
+          catch (y) { msg(err(y)); b.disabled = false; inp.select(); } };
+      });
+    }
+  }
+
+  /* Invitación (opcional) a activar el autenticador tras iniciar sesión o registrarse */
+  function enrolled(A, user) { try { return A.multiFactor(user).enrolledFactors.length > 0; } catch (e) { return true; } }
+  function invite(A, user, opts = {}) {
+    if (!user || !A || !A.multiFactor || !A.TotpMultiFactorGenerator || enrolled(A, user)) return;
+    const st = readInv()[user.uid]; if (!opts.force && st && (st.never || (st.later && Date.now() - st.later < 7 * 864e5))) return;
+    shell(`<p class="k">Instituto Quimera · Seguridad de tu cuenta</p><h2>Protege tu cuenta con un autenticador</h2><p>Te invitamos a activar la <strong>verificación en dos pasos</strong>: además de tu contraseña, al entrar escribirás un código de 6 dígitos que genera tu teléfono. Es opcional y gratuito.</p><p class="apps">Funciona con Google Authenticator, Microsoft Authenticator, Authy, 1Password y otras apps compatibles.</p><p class="e"></p><div class="row"><button data-l>Más tarde</button><button class="p" data-go>Activar ahora</button><button class="l" data-n>No volver a preguntar</button></div>`);
+    $('[data-l]').onclick = () => { writeInv(user.uid, { later: Date.now() }); close(); };
+    $('[data-n]').onclick = () => { writeInv(user.uid, { never: true }); close(); };
+    $('[data-go]').onclick = () => start(A, user);
+  }
+  async function start(A, user) {
+    try { await user.reload(); } catch (e) {}
+    if (!user.emailVerified) {
+      shell(`<p class="k">Paso 1 de 2</p><h2>Confirma tu correo</h2><p>Para activar el autenticador primero debemos confirmar que el correo <strong>${(user.email || '').replace(/</g, '&lt;')}</strong> es tuyo. Te enviamos un enlace: ábrelo y después pulsa «Ya lo confirmé».</p><p class="e"></p><div class="row"><button data-l>Más tarde</button><button class="p" data-ok>Ya lo confirmé</button><button class="l" data-r>Reenviar el correo</button></div>`);
+      const send = async () => { try { await A.sendEmailVerification(user); msg('Correo enviado. Revisa también la carpeta de spam.', true); } catch (x) { msg(err(x)); } };
+      send(); $('[data-r]').onclick = send; $('[data-l]').onclick = () => { writeInv(user.uid, { later: Date.now() }); close(); };
+      $('[data-ok]').onclick = async () => { try { await user.reload(); } catch (e) {} if (user.emailVerified) start(A, user); else msg('Aún no aparece confirmado. Abre el enlace del correo e inténtalo de nuevo.'); };
+      return;
+    }
+    shell(`<p class="k">Paso 2 de 2</p><h2>Vincula tu autenticador</h2><p>Preparando tu llave…</p><p class="e"></p>`);
+    let secret;
+    try { const session = await A.multiFactor(user).getSession(); secret = await A.TotpMultiFactorGenerator.generateSecret(session); }
+    catch (x) { shell(`<p class="k">Verificación en dos pasos</p><h2>No fue posible continuar</h2><p class="e">${err(x)}</p><div class="row"><button class="p" data-c>Entendido</button></div>`); $('[data-c]').onclick = close; return; }
+    const url = secret.generateQrCodeUrl(user.email || 'visitante', 'Instituto Quimera');
+    shell(`<p class="k">Paso 2 de 2</p><h2>Vincula tu autenticador</h2><p>Escanea el código QR con tu app de autenticación (o escribe la llave a mano) y anota el código de 6 dígitos que aparezca.</p><div class="qr" aria-label="Código QR"></div><p class="sec">${secret.secretKey}</p><form><input inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="Código de 6 dígitos"><p class="e"></p><div class="row"><button type="button" data-l>Cancelar</button><button class="p" type="submit">Activar</button></div></form>`);
+    try { await loadQR(); const q = window.qrcode(0, 'M'); q.addData(url); q.make(); $('.qr').innerHTML = q.createImgTag(5, 0); } catch (e) { $('.qr').style.display = 'none'; }
+    const inp = $('input'); inp.addEventListener('input', () => { inp.value = six(inp.value); });
+    $('[data-l]').onclick = close;
+    $('form').onsubmit = async (e) => { e.preventDefault(); const code = six(inp.value); if (code.length !== 6) { msg('Escribe los 6 dígitos.'); return; }
+      const b = $('button.p'); b.disabled = true; msg('');
+      try { await A.multiFactor(user).enroll(A.TotpMultiFactorGenerator.assertionForEnrollment(secret, code), 'Autenticador'); writeInv(user.uid, { done: true });
+        shell(`<p class="k">Verificación en dos pasos</p><h2>¡Listo!</h2><p>Tu cuenta del Instituto Quimera ya está protegida. Desde ahora, al iniciar sesión te pediremos el código de tu autenticador.</p><div class="row"><button class="p" data-c>Continuar</button></div>`); $('[data-c]').onclick = close; }
+      catch (y) { msg(err(y)); b.disabled = false; inp.select(); } };
+  }
+  function manage(A, user) {
+    if (!user || !A || !A.multiFactor) return;
+    if (!enrolled(A, user)) { invite(A, user, { force: true }); return; }
+    shell(`<p class="k">Instituto Quimera · Seguridad de tu cuenta</p><h2>Verificación en dos pasos activa</h2><p>Al iniciar sesión te pedimos el código de 6 dígitos de tu app de autenticación.</p><p class="e"></p><div class="row"><button data-off>Desactivar</button><button class="p" data-c>Continuar</button></div>`);
+    $('[data-c]').onclick = close;
+    $('[data-off]').onclick = async () => { try { const mf = A.multiFactor(user), f = mf.enrolledFactors[0]; await mf.unenroll(f); writeInv(user.uid, { never: true }); msg('Verificación en dos pasos desactivada.', true); setTimeout(close, 1400); } catch (x) { msg(err(x)); } };
+  }
+  window.QXMFA = { signIn, invite, enroll: manage, manage, close };
+})();
+
 /* ═══════════════════════════════════════════════════════════════════════
    QXEye · el ojito de las casillas de contraseña del Instituto Quimera
    · Cerrado mientras la contraseña está oculta.
@@ -273,17 +365,18 @@
     else if (v === 'signup') b.innerHTML = `<form data-qf="signup"><p>Con tu cuenta, tu avance en el Instituto Quimera te acompaña en cualquier computadora o celular.</p><label>Tu nombre<input name="n" maxlength="40" autocomplete="name" required></label><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><label>Contraseña (mínimo 6 caracteres)<input type="password" name="p" minlength="6" autocomplete="new-password" required></label><label>Confirma la contraseña<input type="password" name="p2" minlength="6" autocomplete="new-password" required></label><p class="qx-err" role="alert"></p><div class="qx-row"><button type="submit" class="qx-btn qx-main">Crear cuenta</button></div></form><div class="qx-links"><button type="button" class="qx-link" data-qv="login">Ya tengo cuenta</button></div>`;
     else if (v === 'forgot') b.innerHTML = `<form data-qf="forgot"><p>Te enviaremos un correo para crear una contraseña nueva.</p><label>Correo electrónico<input type="email" name="e" autocomplete="email" required></label><p class="qx-err" role="alert"></p><div class="qx-row"><button type="submit" class="qx-btn qx-main">Enviar correo</button></div></form><div class="qx-links"><button type="button" class="qx-link" data-qv="login">Volver</button></div>`;
     else if (v === 'dur') b.innerHTML = `<p><strong>¿Por cuánto tiempo deseas mantener activa tu sesión?</strong></p><p>Pasado ese tiempo se te pedirá iniciar sesión de nuevo.</p><div class="qx-dur">${SES.OPTS.map(([t, ms], i) => `<button type="button" class="qx-btn ${i === 1 ? 'qx-main' : 'qx-ghost'}" data-qv="dur-${ms}">${t}</button>`).join('')}</div>`;
-    else if (v === 'out') b.innerHTML = `<p>Has iniciado sesión como <strong>${esc(userName())}</strong>${S.user && S.user.email ? ' · ' + esc(S.user.email) : ''}.</p><div class="qx-row"><button type="button" class="qx-btn qx-main" data-qv="close">Continuar</button><button type="button" class="qx-btn qx-ghost qx-out" data-qv="logout">Cerrar sesión</button></div>`;
+    else if (v === 'out') b.innerHTML = `<p>Has iniciado sesión como <strong>${esc(userName())}</strong>${S.user && S.user.email ? ' · ' + esc(S.user.email) : ''}.</p><div class="qx-row"><button type="button" class="qx-btn qx-main" data-qv="close">Continuar</button><button type="button" class="qx-btn" data-qv="mfa">Verificación en dos pasos</button><button type="button" class="qx-btn qx-ghost qx-out" data-qv="logout">Cerrar sesión</button></div>`;
     else b.innerHTML = '<p>El servicio de cuentas no está disponible en este momento. Inténtalo más tarde.</p><div class="qx-row"><button type="button" class="qx-btn qx-main" data-qv="close">Continuar</button></div>';
     $('#qx-title').textContent = T[v] || 'Tu cuenta';
     if (window.QXEye) window.QXEye.attach(b);
     const f = b.querySelector('input, button'); if (f) setTimeout(() => f.focus(), 60);
   }
   async function open(v) { $('#qx-modal').classList.add('open'); if (!S.ok) { view('login'); $('#qx-body .qx-err').textContent = 'Conectando con el servicio de cuentas…'; await boot(); if (!S.ok) { view('down'); return; } } view(S.user && v !== 'forgot' ? 'out' : v); }
-  function close() { $('#qx-modal').classList.remove('open'); if (S.btn) S.btn.focus(); }
+  function close() { $('#qx-modal').classList.remove('open'); if (S.btn) S.btn.focus(); if (S.mfa && S.user) { S.mfa = false; setTimeout(() => QXMFA.invite(S.A, S.user), 500); } }   // v33: invitación al autenticador
   async function act(v) {
     if (v.startsWith('dur-')) { if (S.user) sesSet(S.user.uid, +v.slice(4)); close(); }
     else if (v === 'close') close();
+    else if (v === 'mfa') { close(); S.mfa = false; QXMFA.manage(S.A, S.user); }
     else if (v === 'logout') { bell(); sesClear(); try { await S.A.signOut(S.auth); } catch (e) {} S.user = null; render(); close(); }
     else view(v);
   }
@@ -298,14 +391,14 @@
   async function submit(e) {
     e.preventDefault(); const f = e.target, fd = new FormData(f), err = f.querySelector('.qx-err'), btn = f.querySelector('[type=submit]'); btn.disabled = true; err.className = 'qx-err'; err.textContent = '';
     try {
-      if (f.dataset.qf === 'login') await S.A.signInWithEmailAndPassword(S.auth, String(fd.get('e')).trim(), fd.get('p'));
+      if (f.dataset.qf === 'login') await QXMFA.signIn(S.A, S.auth, String(fd.get('e')).trim(), fd.get('p'));
       else if (f.dataset.qf === 'signup') {
         if (fd.get('p') !== fd.get('p2')) { err.textContent = 'Las contraseñas no coinciden.'; btn.disabled = false; return; }
         const cr = await S.A.createUserWithEmailAndPassword(S.auth, String(fd.get('e')).trim(), fd.get('p')), nombre = String(fd.get('n')).trim();
         try { await S.A.updateProfile(cr.user, { displayName: nombre }); } catch (x) {}
         try { await S.F.setDoc(S.F.doc(S.db, 'visitantes', cr.user.uid), { nombre, progreso: null, actualizado: S.F.serverTimestamp() }, { merge: true }); } catch (x) {}
       } else if (f.dataset.qf === 'forgot') { await S.A.sendPasswordResetEmail(S.auth, String(fd.get('e')).trim()); err.className = 'qx-err ok'; err.textContent = 'Listo: revisa tu correo (y la carpeta de spam) para crear tu contraseña nueva.'; btn.disabled = false; return; }
-      S.user = S.auth.currentUser; render(); await syncNav(); view('dur');
+      S.user = S.auth.currentUser; S.mfa = true; render(); await syncNav(); view('dur');
     } catch (x) { err.textContent = errMsg(x); btn.disabled = false; }
   }
   /* v20 · campanada (la misma que convoca a Belerofonte en el Instituto 3D) al cerrar sesión */
