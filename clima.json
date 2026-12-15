@@ -3,10 +3,10 @@
  "metodo": 3,
  "municipio": "Puebla",
  "estado": "Puebla",
- "actualizado": "2026-12-15T01:56:18Z",
- "desciel": "Despejado",
+ "actualizado": "2026-12-15T21:36:04Z",
+ "desciel": "Cielo nublado",
  "cc": null,
- "prec": 0.0,
+ "prec": 0.1,
  "probprec": 0.0,
- "temp": 14.4
+ "temp": 18.9
 }
