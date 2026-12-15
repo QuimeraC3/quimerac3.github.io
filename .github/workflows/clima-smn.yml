@@ -1,0 +1,30 @@
+# Clima real para «Patlānāxōlōmeh · Ajolotes en Vuelo»
+# Cada hora descarga el pronóstico del Servicio Meteorológico Nacional (SMN-Conagua) para el municipio de Puebla
+# y guarda clima.json en la raíz del sitio. El juego lo lee para que llueva, se nuble o salga el sol como en Puebla.
+name: Clima SMN (Puebla)
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: clima-smn
+  cancel-in-progress: true
+jobs:
+  clima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Descargar el pronóstico del SMN
+        run: python herramientas/clima_smn.py
+      - name: Guardar clima.json si cambió
+        run: |
+          git config user.name "clima-smn"
+          git config user.email "clima-smn@users.noreply.github.com"
+          git add clima.json || true
+          git diff --cached --quiet || (git commit -m "Clima SMN $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
