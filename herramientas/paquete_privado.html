@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Instituto Quimera · Paquete privado</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #070b14; color: #e9eef8; font: 16px/1.5 Inter, Segoe UI, Arial, sans-serif; display: flex; justify-content: center; }
+  main { width: min(860px, 94vw); padding: 2rem 0 4rem; }
+  h1 { font-family: Georgia, serif; color: #ffe0a0; margin: 0 0 .2em; } h2 { font-size: 1.1rem; color: #ffd27a; margin: 2rem 0 .5rem; border-bottom: 1px solid #2a3550; padding-bottom: .3rem; }
+  .card { background: #0f1729; border: 1px solid #243050; border-radius: 14px; padding: 1rem 1.2rem; }
+  label { display: block; margin: .5rem 0 .2rem; color: #b8c6e0; font-size: .9rem; }
+  input[type=email], input[type=password], input[type=text] { width: 100%; box-sizing: border-box; padding: .6rem .7rem; border-radius: 8px; border: 1px solid #33456d; background: #0a1120; color: #fff; font: inherit; }
+  button { font: inherit; padding: .6rem 1.1rem; border-radius: 999px; border: 0; background: #ffd27a; color: #2a1c05; font-weight: 600; cursor: pointer; margin: .6rem .4rem 0 0; }
+  button.sec { background: #24324f; color: #e9eef8; } button:disabled { opacity: .45; cursor: default; }
+  pre { background: #050912; border: 1px solid #243050; border-radius: 10px; padding: .8rem 1rem; overflow: auto; font-size: .85rem; white-space: pre-wrap; }
+  .ok { color: #8fe3a5; } .err { color: #ff9a9a; } .muted { color: #8b9abb; font-size: .9rem; }
+  ol li { margin: .3rem 0; }
+</style>
+</head>
+<body><main>
+<h1>Paquete privado de Patlānāxōlōmeh</h1>
+<p class="muted">Esta página sube los textos privados del juego a Firestore, en el documento <code>privado/patla</code>. Ella misma no contiene ningún texto privado: los lee del archivo <code>paquete_privado.json</code> que usted elija. Solo las dos cuentas autorizadas en las reglas de Firestore pueden leerlo o escribirlo.</p>
+
+<h2>1 · Cuenta</h2>
+<div class="card">
+  <p id="who">Comprobando la sesión…</p>
+  <div id="login" hidden>
+    <label for="em">Correo</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Contraseña</label><input id="pw" type="password" autocomplete="current-password">
+    <button id="bIn" type="button">Entrar</button>
+  </div>
+  <button id="bOut" type="button" class="sec" hidden>Salir</button>
+</div>
+
+<h2>2 · Regla de Firestore (una sola vez)</h2>
+<div class="card">
+  <ol>
+    <li>Abra <b>console.firebase.google.com</b> › proyecto <b>instituto-quimera</b> › <b>Authentication › Usuarios</b> y copie el <b>UID de usuario</b> de las dos cuentas. El de la cuenta abierta ya aparece abajo.</li>
+    <li>Pegue el otro UID aquí: <input id="uid2" type="text" placeholder="UID de la otra cuenta" style="margin-top:.4rem"></li>
+    <li>Vaya a <b>Firestore Database › Reglas</b> y pegue este bloque <b>dentro</b> de <code>match /databases/{database}/documents { … }</code>, junto a las reglas que ya tiene, sin borrar nada. Luego pulse <b>Publicar</b>.</li>
+  </ol>
+  <pre id="rule"></pre>
+  <button id="bCopy" type="button" class="sec">Copiar la regla</button>
+</div>
+
+<h2>3 · Subir el paquete</h2>
+<div class="card">
+  <label for="file">Archivo <code>paquete_privado.json</code> (está en la carpeta <b>PRIVADO_no_subir</b> del zip, fuera del repositorio)</label>
+  <input id="file" type="file" accept=".json,application/json">
+  <pre id="prev" hidden></pre>
+  <button id="bUp" type="button" disabled>Subir a Firestore</button>
+  <button id="bChk" type="button" class="sec" disabled>Comprobar lectura</button>
+  <p id="msg"></p>
+</div>
+</main>
+<script type="module">
+const FB_CONFIG = { apiKey: 'AIzaSyA1TC2UNVLEw5hWADM_imYA_c9EPGaBVUc', authDomain: 'instituto-quimera.firebaseapp.com', projectId: 'instituto-quimera', storageBucket: 'instituto-quimera.firebasestorage.app', messagingSenderId: '124843984107', appId: '1:124843984107:web:347add10adac9771e52aae' };
+const B = 'https://www.gstatic.com/firebasejs/13.1.0/';
+const [app, A, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+const fa = app.initializeApp(FB_CONFIG), auth = A.getAuth(fa), db = F.getFirestore(fa);
+const $ = (id) => document.getElementById(id); let PACK = null, user = null;
+const msg = (t, cls) => { $('msg').className = cls || ''; $('msg').textContent = t; };
+const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function rule() { const u1 = user ? user.uid : 'UID_DE_ESTA_CUENTA', u2 = $('uid2').value.trim() || 'UID_DE_LA_OTRA_CUENTA';
+  $('rule').textContent = `    // Paquete privado de Patlānāxōlōmeh: solo las dos cuentas\n    match /privado/{doc} {\n      allow read, write: if request.auth != null\n        && request.auth.uid in ['${u1}', '${u2}'];\n    }`; }
+function ui() { $('who').innerHTML = user ? `Sesión abierta: <b>${esc(user.email)}</b><br><span class="muted">UID: <code>${esc(user.uid)}</code></span>` : 'No hay sesión abierta en este navegador.';
+  $('login').hidden = !!user; $('bOut').hidden = !user; $('bUp').disabled = !(user && PACK); $('bChk').disabled = !user; rule(); }
+A.onAuthStateChanged(auth, (u) => { user = u; ui(); });
+$('bIn').onclick = async () => { try { await A.signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); } catch (e) { msg('No se pudo entrar: ' + (e.code || e.message), 'err'); } };
+$('bOut').onclick = () => A.signOut(auth);
+$('uid2').oninput = rule;
+$('bCopy').onclick = async () => { try { await navigator.clipboard.writeText($('rule').textContent); msg('Regla copiada.', 'ok'); } catch (e) { msg('Seleccione el texto y cópielo a mano.', 'err'); } };
+$('file').onchange = async () => { PACK = null; const f = $('file').files[0]; if (!f) return ui();
+  try { const d = JSON.parse(await f.text()); if (!d || typeof d !== 'object' || !d.mayor || !Array.isArray(d.mayor.p)) throw new Error('falta «mayor»');
+    PACK = d; $('prev').hidden = false; $('prev').textContent = Object.entries(d).map(([k, v]) => k === 'mayor' ? `mayor: ${v.t}\n  ${v.p.join('\n  ')}` : `${k}: ${v}`).join('\n'); msg('Archivo listo para subir.', 'ok'); }
+  catch (e) { msg('El archivo no es un paquete válido: ' + e.message, 'err'); } ui(); };
+$('bUp').onclick = async () => { try { await F.setDoc(F.doc(db, 'privado', 'patla'), { ...PACK, actualizado: F.serverTimestamp() }); msg('✓ Paquete subido. El juego lo cargará la próxima vez que entren con su cuenta.', 'ok'); }
+  catch (e) { msg(e.code === 'permission-denied' ? 'Firestore rechazó la escritura: revise que la regla del paso 2 esté publicada con los dos UID.' : 'Error: ' + (e.code || e.message), 'err'); } };
+$('bChk').onclick = async () => { try { const s = await F.getDoc(F.doc(db, 'privado', 'patla')); msg(s.exists() ? '✓ Esta cuenta puede leer el paquete: «' + (s.data().mayor && s.data().mayor.t) + '».' : 'El paquete aún no existe.', s.exists() ? 'ok' : ''); }
+  catch (e) { msg(e.code === 'permission-denied' ? 'Esta cuenta no tiene permiso de lectura (así debe ser para cualquier otra cuenta).' : 'Error: ' + (e.code || e.message), 'err'); } };
+</script>
+</body></html>
